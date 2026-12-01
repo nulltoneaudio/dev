@@ -42,14 +42,21 @@ renders a single still frame instead of the loop.
 
 ## The monitor
 
-The panel on the hero is a real WebAudio graph, not an animation: three sawtooth
-voices through a slow-swept lowpass plus band-limited noise through a swept
-bandpass, summed into an `AnalyserNode`. Nothing is loaded and nothing is sent —
-it only starts when you press **Arm monitor**, and it mutes to silence rather
-than stopping the page.
+The panel on the hero is a real WebAudio graph, not an animation: a one-bar
+sequence at 124 BPM, scheduled a tenth of a second ahead against
+`AudioContext.currentTime`. Four-on-the-floor kick (sine with a pitch drop),
+offbeat hats from one re-used noise buffer through a highpass, and a sub bass
+that walks A-A-C-A-G-A as a sawtooth through a closing lowpass. The mix goes
+through an `AnalyserNode`, which is what both the bars and the dB readout are
+reading.
 
-Because it is synthesised, the readout is honest: it is the peak of the patch
-you are hearing, not a fake figure.
+Nothing is loaded and nothing is sent — it only starts when you press **Arm
+monitor**, and muting fades the master gain to zero and stops the scheduler
+rather than leaving oscillators running.
+
+Because it is synthesised, the readout is honest: it is the peak of the loop you
+are hearing, not a fake figure. An earlier version held three sustained sawtooths
+at 55/82/110 Hz, which sounded like a hum and showed nothing — hence the bar.
 
 ## Live
 

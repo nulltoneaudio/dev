@@ -137,62 +137,90 @@
     master.connect(analyser);
     analyser.connect(ac.destination);
 
-    // low end: three saws through a slow-swept lowpass
-    var lp = ac.createBiquadFilter();
-    lp.type = 'lowpass';
-    lp.frequency.value = 240;
-    lp.Q.value = 7;
+    // one noise buffer, reused for every hat hit
+    var len = Math.floor(ac.sampleRate * 0.4);
+    var noiseBuf = ac.createBuffer(1, len, ac.sampleRate);
+    var nd = noiseBuf.getChannelData(0);
+    for (var i = 0; i < len; i++) nd[i] = Math.random() * 2 - 1;
 
-    var sweep = ac.createOscillator();
-    sweep.frequency.value = 0.055;
-    var sweepAmt = ac.createGain();
-    sweepAmt.gain.value = 190;
-    sweep.connect(sweepAmt).connect(lp.frequency);
-    sweep.start();
+    return { ac: ac, master: master, analyser: analyser, noise: noiseBuf };
+  }
 
-    var voices = [[55, 0.5], [82.41, 0.26], [110, 0.16], [164.81, 0.08]];
-    var sum = ac.createGain();
-    sum.gain.value = 0.55;
-    voices.forEach(function (v) {
-      var o = ac.createOscillator();
-      o.type = 'sawtooth';
-      o.frequency.value = v[0];
-      var g = ac.createGain();
-      g.gain.value = v[1];
-      o.connect(g).connect(lp);
-      o.start();
-    });
-    lp.connect(sum).connect(master);
+  // ---------------------------------------------------------------- the loop
+  // One bar at 124 BPM: four-on-the-floor kick, offbeat hats and a sub that
+  // walks A-A-C-A-G-A. It is here so the meter shows a signal with a shape,
+  // instead of a synth drone that reads as mains hum.
+  var BPM = 124;
+  var STEP = 60 / BPM / 4;
+  var BASS = { 0: 55, 3: 55, 6: 65.41, 8: 55, 11: 49, 14: 55 };
+  var step = 0;
+  var nextAt = 0;
+  var timer = 0;
 
-    // air: band-limited noise, slowly swept
-    var len = Math.floor(ac.sampleRate * 3);
-    var buf = ac.createBuffer(1, len, ac.sampleRate);
-    var data = buf.getChannelData(0);
-    var last = 0;
-    for (var i = 0; i < len; i++) {
-      var white = Math.random() * 2 - 1;
-      last = (last + 0.02 * white) / 1.02;
-      data[i] = last * 3.4;
+  function kick(ac, out, t) {
+    var o = ac.createOscillator();
+    var g = ac.createGain();
+    o.type = 'sine';
+    o.frequency.setValueAtTime(148, t);
+    o.frequency.exponentialRampToValueAtTime(46, t + 0.11);
+    g.gain.setValueAtTime(0.0001, t);
+    g.gain.exponentialRampToValueAtTime(0.95, t + 0.004);
+    g.gain.exponentialRampToValueAtTime(0.0001, t + 0.3);
+    o.connect(g).connect(out);
+    o.start(t);
+    o.stop(t + 0.32);
+  }
+
+  function bassNote(ac, out, t, freq) {
+    var o = ac.createOscillator();
+    var f = ac.createBiquadFilter();
+    var g = ac.createGain();
+    o.type = 'sawtooth';
+    o.frequency.value = freq;
+    f.type = 'lowpass';
+    f.Q.value = 5;
+    f.frequency.setValueAtTime(1100, t);
+    f.frequency.exponentialRampToValueAtTime(170, t + 0.16);
+    g.gain.setValueAtTime(0.0001, t);
+    g.gain.exponentialRampToValueAtTime(0.5, t + 0.01);
+    g.gain.exponentialRampToValueAtTime(0.0001, t + 0.2);
+    o.connect(f).connect(g).connect(out);
+    o.start(t);
+    o.stop(t + 0.22);
+  }
+
+  function hat(ac, buf, out, t, v) {
+    var s = ac.createBufferSource();
+    var hp = ac.createBiquadFilter();
+    var g = ac.createGain();
+    s.buffer = buf;
+    hp.type = 'highpass';
+    hp.frequency.value = 7600;
+    g.gain.setValueAtTime(v, t);
+    g.gain.exponentialRampToValueAtTime(0.0001, t + 0.045);
+    s.connect(hp).connect(g).connect(out);
+    s.start(t);
+    s.stop(t + 0.06);
+  }
+
+  function scheduleStep(n, t) {
+    var a = audio;
+    if (n % 4 === 0) kick(a.ac, a.master, t);
+    if (n % 4 === 2) hat(a.ac, a.noise, a.master, t, 0.2);
+    else if (n % 2 === 1) hat(a.ac, a.noise, a.master, t, 0.07);
+    var f = BASS[n];
+    if (f) bassNote(a.ac, a.master, t, f);
+  }
+
+  // schedule slightly ahead, the way a sequencer has to
+  function tick() {
+    if (!running || !audio) return;
+    var now = audio.ac.currentTime;
+    while (nextAt < now + 0.12) {
+      scheduleStep(step, Math.max(nextAt, now));
+      step = (step + 1) % 16;
+      nextAt += STEP;
     }
-    var noise = ac.createBufferSource();
-    noise.buffer = buf;
-    noise.loop = true;
-    var bp = ac.createBiquadFilter();
-    bp.type = 'bandpass';
-    bp.frequency.value = 950;
-    bp.Q.value = 1.1;
-    var nSweep = ac.createOscillator();
-    nSweep.frequency.value = 0.03;
-    var nAmt = ac.createGain();
-    nAmt.gain.value = 720;
-    nSweep.connect(nAmt).connect(bp.frequency);
-    nSweep.start();
-    var nGain = ac.createGain();
-    nGain.gain.value = 0.22;
-    noise.connect(bp).connect(nGain).connect(master);
-    noise.start();
-
-    return { ac: ac, master: master, analyser: analyser };
   }
 
   var freq = null;
@@ -286,10 +314,14 @@
     resume.then(function () {
       var now = audio.ac.currentTime;
       audio.master.gain.cancelScheduledValues(now);
-      audio.master.gain.setTargetAtTime(0.16, now, 0.35);
+      audio.master.gain.setTargetAtTime(0.42, now, 0.25);
       if (!running) {
         running = true;
         idleLabel.classList.add('is-hidden');
+        step = 0;
+        nextAt = now + 0.06;
+        tick();
+        timer = setInterval(tick, 25);
         if (!frame) loop();
       }
     });
@@ -297,6 +329,8 @@
 
   function stop() {
     running = false;
+    clearInterval(timer);
+    timer = 0;
     if (audio) {
       var now = audio.ac.currentTime;
       audio.master.gain.cancelScheduledValues(now);
