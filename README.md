@@ -8,13 +8,32 @@ No build step, no dependencies, no analytics. Four files and one logo pair:
 | Path | What it is |
 |---|---|
 | `index.html` | Hero, the seven tools, signal paths, the rules |
-| `styles.css` | Brand tokens from the NULLTONE site (`#08090A` ink, `#D8FF3E` lime, `#FF6A3D` coral, Anton / Inter Tight / JetBrains Mono) |
-| `app.js` | Header state, scroll progress, reveal, the field veil, and the monitor |
-| `field.js` | The WebGL contour field behind the whole page, taken from the main site |
+| `styles.eb32508c.css` | Brand tokens from the NULLTONE site (`#08090A` ink, `#D8FF3E` lime, `#FF6A3D` coral, Anton / Inter Tight / JetBrains Mono) |
+| `app.ef99219a.js` | Header state, scroll progress, reveal, the field veil, and the monitor |
+| `field.21125d88.js` | The WebGL contour field behind the whole page, taken from the main site |
 | `assets/vendor/three.module.min.js` | three.js r169, vendored — no addons, no build step |
 | `404.html` | "No signal" page |
 | `assets/mark.svg`, `assets/favicon.svg` | The NULLTONE crest, copied from the main site |
 | `.github/workflows/pages.yml` | Stages the folder and deploys it to Pages |
+
+## Why the filenames carry a hash
+
+Cloudflare proxies this host and answers `cache-control: max-age=14400` for
+`.css` and `.js`, overriding the 600 seconds Pages sends. A deploy that keeps a
+filename therefore keeps the *old* file at the edge for four hours — which is
+exactly how the old humming monitor stayed live after it had been replaced.
+
+Every entry asset carries the first eight characters of its own SHA-1:
+
+```sh
+shasum -a 1 app.js | cut -c1-8          # ef99219a
+mv app.js app.ef99219a.js
+sed -i '' 's/app\.[0-9a-f]*\.js/app.ef99219a.js/' index.html 404.html
+```
+
+HTML is not cached by Cloudflare, so a new filename in the markup is always
+fetched fresh. The vendored three.js keeps its name deliberately: its contents
+are pinned to r169 and never change.
 
 ## The field
 
