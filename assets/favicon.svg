@@ -1,0 +1,12 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 200 200" role="img" aria-label="NULLTONE">
+  <defs>
+    <mask id="nt-fav">
+      <rect width="200" height="200" fill="#fff"/>
+      <rect x="56" y="100" width="88" height="30" rx="13" fill="#000"/>
+    </mask>
+  </defs>
+  <g fill="#D8FF3E" mask="url(#nt-fav)">
+    <path d="M46 104 L 58 36 L 76 92 L 88 30 L 104 88 L 118 36 L 134 92 L 146 44 L 156 104 Z"/>
+    <circle cx="100" cy="120" r="58"/>
+  </g>
+</svg>

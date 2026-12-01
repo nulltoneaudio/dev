@@ -1,0 +1,315 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>NULLTONE DEV — audio software for the deck</title>
+<meta name="description" content="Ableton plug-ins, a native CoreAudio DAW, a controller-to-OSC bridge and the ESP32 firmware it talks to. Built by NULLTONE, local by default.">
+<meta property="og:title" content="NULLTONE DEV — audio software for the deck">
+<meta property="og:description" content="Graft, Breathing Room, Sunder, Pocket, Cuewire, Nexus 4, Parity. Local-first audio tools, no cloud in the signal path.">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="NULLTONE DEV">
+<meta property="og:url" content="https://dev.nulltone.win/">
+<meta name="twitter:card" content="summary">
+<meta name="theme-color" content="#08090A">
+<link rel="icon" href="assets/favicon.svg" type="image/svg+xml">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Anton&family=Inter+Tight:wght@400;500;600&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="styles.css">
+<script src="app.js" defer></script>
+</head>
+<body id="top">
+<a class="skip" href="#main">Skip to content</a>
+<div class="grain" aria-hidden="true"></div>
+<div class="progress" aria-hidden="true"><i></i></div>
+
+<header class="site-header" id="header">
+  <a class="brand" href="#top" aria-label="NULLTONE DEV home">
+    <img src="assets/mark.svg" alt="" width="24" height="24">
+    <span>NULLTONE</span><span class="brand-sub">/DEV</span>
+  </a>
+  <nav class="site-nav" aria-label="Primary">
+    <a href="#tools">Tools</a>
+    <a href="#path">Signal path</a>
+    <a href="#rules">Rules</a>
+  </nav>
+  <a class="btn btn--ghost" href="https://github.com/nulltoneaudio" target="_blank" rel="noopener">GitHub<span aria-hidden="true">&nbsp;↗</span></a>
+</header>
+
+<main id="main">
+
+  <section class="hero" id="hero">
+    <div class="hero-glow" aria-hidden="true"></div>
+
+    <div class="hero-copy reveal">
+      <p class="mono eyebrow">NULLTONE / DEV — audio software</p>
+      <h1>Audio tools<br><span class="alt">for the deck</span></h1>
+      <p class="lede">Ableton plug-ins, a native CoreAudio DAW, a controller bridge and the firmware on the other end of the cable. Written to run on the machine in front of you.</p>
+      <ul class="facts mono">
+        <li><b>07</b> tools</li>
+        <li><b>02</b> plug-in formats</li>
+        <li><b>00</b> accounts</li>
+        <li><b>01</b> machine</li>
+      </ul>
+    </div>
+
+    <aside class="monitor reveal" aria-label="Local audio monitor">
+      <div class="mon-head mono">
+        <span>Monitor</span>
+        <span class="mon-tag">Local synth · no samples</span>
+      </div>
+      <div class="mon-screen">
+        <canvas id="mon" aria-hidden="true"></canvas>
+        <p class="mon-idle mono" id="monIdle">Output idle</p>
+      </div>
+      <div class="mon-foot">
+        <button class="btn btn--solid mon-btn" id="monBtn" type="button" aria-pressed="false">Arm monitor</button>
+        <p class="mon-read mono" id="monRead">—.— dB</p>
+      </div>
+    </aside>
+  </section>
+
+  <section class="band" id="tools">
+    <div class="band-head reveal">
+      <p class="mono index">01 — Tools</p>
+      <h2>Seven projects,<br>one problem</h2>
+      <p class="band-note">Get the music out of the library and onto the deck without a cloud in the path. Open a row for the parts that matter.</p>
+    </div>
+
+    <div class="tools reveal">
+
+      <details class="tool" id="graft">
+        <summary>
+          <span class="tool-n mono">01</span>
+          <span class="tool-main">
+            <span class="tool-name">Graft</span>
+            <span class="tool-tag">Crate-building plug-in for Ableton Live</span>
+          </span>
+          <span class="tool-meta"><span class="chip">VST3</span><span class="chip">AU</span><span class="chip">C++20 · JUCE 8</span></span>
+          <span class="tool-status" data-kind="private">Private</span>
+        </summary>
+        <div class="tool-body">
+          <ul class="specs">
+            <li>Drop a song in and Graft finds the parts that actually work as samples, chops them, and fits each one to the project's tempo and key.</li>
+            <li>Reads <b>samplette.io</b> in an in-app browser — you dig on the site, not a screenshot of it. The find that is playing gets its video id read straight out of the live <code>YT.Player</code>.</li>
+            <li>Pulls that find's audio as 1&nbsp;MB range requests of the AAC track, decodes it in memory and hands it to the analyser. Nothing touches the disk, so there is nothing to clean up.</li>
+            <li>For every section it builds an idea strip out of the song's own bars: the quietest bar looped as an intro, the loudest pair as a drop, an A/B against the place the phrase actually repeats.</li>
+          </ul>
+          <p class="tool-foot mono">macOS 11+ · CMake 3.22+ · builds VST3 + AU side by side with Breathing Room</p>
+        </div>
+      </details>
+
+      <details class="tool" id="breathing-room">
+        <summary>
+          <span class="tool-n mono">02</span>
+          <span class="tool-main">
+            <span class="tool-name">Breathing Room</span>
+            <span class="tool-tag">Arrangement coach on the master bus</span>
+          </span>
+          <span class="tool-meta"><span class="chip">VST3</span><span class="chip">AU</span><span class="chip">C++20 · JUCE 8</span></span>
+          <span class="tool-status" data-kind="private">Private</span>
+        </summary>
+        <div class="tool-body">
+          <ul class="specs">
+            <li>Put it on the Master or a Group bus, press play, and it listens to the mix. No audio is modified.</li>
+            <li>Calls out three habits: <b>clouded mixes</b> with no rhythmic or spectral gap between hits and tails, <b>video-game-loop energy</b> when the same density runs 24+ bars with no breakdown, and <b>over-engineering</b>.</li>
+            <li>Its prompts push you to mute layers and shorten tails instead of adding another element.</li>
+            <li>Deterministic, pass-through DSP — lock-free and allocation-free in <code>processBlock</code>. No AI, no model, no network call.</li>
+          </ul>
+          <p class="tool-foot mono">macOS · Ableton Live 11/12 · shows up as Atlantic Audio Development › Breathing Room</p>
+        </div>
+      </details>
+
+      <details class="tool" id="sunder">
+        <summary>
+          <span class="tool-n mono">03</span>
+          <span class="tool-main">
+            <span class="tool-name">Sunder</span>
+            <span class="tool-tag">Four stems, on deck</span>
+          </span>
+          <span class="tool-meta"><span class="chip">VST3</span><span class="chip">C++</span><span class="chip">Demucs</span></span>
+          <span class="tool-status" data-kind="private">Private</span>
+        </summary>
+        <div class="tool-body">
+          <ul class="specs">
+            <li>Two pieces that solve the same problem at different points in the signal path.</li>
+            <li><b>Offline:</b> <code>sunder-stems.sh</code> splits a folder or a single track into four sample-aligned 44.1&nbsp;kHz WAVs — drums, bass, vocals, other. About 2× realtime on an Apple Silicon CPU, so a six-minute track takes three minutes. This is the path that sounds like rekordbox.</li>
+            <li><b>Insert:</b> <code>Sunder.vst3</code> is a live four-fader stem mixer derived from StemgenRT, running the streaming graph inside the deck chain.</li>
+            <li>Status is stated plainly: the routing is correct, but the bundled streaming weights do not separate real music yet — treat the VST3 as an experiment until they are replaced.</li>
+          </ul>
+          <p class="tool-foot mono">MIT · <code>SUNDER_MODEL</code> and <code>--shift 2</code> trade time for cleaner separation</p>
+        </div>
+      </details>
+
+      <details class="tool" id="pocket">
+        <summary>
+          <span class="tool-n mono">04</span>
+          <span class="tool-main">
+            <span class="tool-name">Pocket</span>
+            <span class="tool-tag">A native macOS arrangement DAW</span>
+          </span>
+          <span class="tool-meta"><span class="chip">Swift</span><span class="chip">AppKit</span><span class="chip">CoreAudio</span></span>
+          <span class="tool-status" data-kind="public">Public</span>
+        </summary>
+        <div class="tool-body">
+          <ul class="specs">
+            <li>One linear timeline for audio and MIDI: comping, warping, pitch-preserving time-stretch, automation, group and return buses, Audio Unit hosting, recording, WAV and stem export.</li>
+            <li>No third-party dependencies, no Xcode project, no Session View — by choice, not by omission.</li>
+            <li>One custom two-axis viewport with pointer-anchored ⌘-scroll zoom; clips touch end-to-end but never overlap, and a blocked edit shows a red ghost instead of silently failing.</li>
+            <li>Builds with <code>swift run Pocket</code> on macOS 14+; ships an offline engine selftest and a synthetic UI regression suite.</li>
+          </ul>
+          <p class="tool-foot mono"><a class="tlink" href="https://github.com/nulltoneaudio/pocket" target="_blank" rel="noopener">Repository ↗</a></p>
+        </div>
+      </details>
+
+      <details class="tool" id="cuewire">
+        <summary>
+          <span class="tool-n mono">05</span>
+          <span class="tool-main">
+            <span class="tool-name">Cuewire</span>
+            <span class="tool-tag">Controller-to-OSC router for macOS</span>
+          </span>
+          <span class="tool-meta"><span class="chip">Swift 5.9</span><span class="chip">MIDI</span><span class="chip">OSC</span></span>
+          <span class="tool-status" data-kind="public">Public</span>
+        </summary>
+        <div class="tool-body">
+          <ul class="specs">
+            <li>Sits between the hardware and whatever speaks OSC: opens every MIDI source, receives OSC over UDP and over USB serial, learns the controls, and routes each one to the address you pick.</li>
+            <li>Any OSC API, not one vendor. Add destinations with an owned address prefix — longest match wins, so one surface can drive Syndicate, Resolume and a lighting rig at once.</li>
+            <li>Handles what controllers actually do: 14-bit pairs, relative encoders forced out of absolute mode, momentary and toggle behaviour, soft-takeover pickup, and mirrored feedback back to the surface.</li>
+            <li>Latency is measured, not claimed: input-to-OSC p50/p95/max per transport, plus the serial round-trip, each with a live trace.</li>
+          </ul>
+          <p class="tool-foot mono">MIT · macOS 14+ · 438 checks passing · <a class="tlink" href="https://github.com/nulltoneaudio/cuewire" target="_blank" rel="noopener">Repository ↗</a></p>
+        </div>
+      </details>
+
+      <details class="tool" id="nexus4">
+        <summary>
+          <span class="tool-n mono">06</span>
+          <span class="tool-main">
+            <span class="tool-name">Nexus 4</span>
+            <span class="tool-tag">The controller Cuewire was built for</span>
+          </span>
+          <span class="tool-meta"><span class="chip">ESP32-S3</span><span class="chip">C++</span><span class="chip">SLIP · OSC</span></span>
+          <span class="tool-status" data-kind="private">Private</span>
+        </summary>
+        <div class="tool-body">
+          <ul class="specs">
+            <li>An ESP32-S3 that enumerates as a USB serial controller, sends SLIP-framed OSC and takes mirrored feedback back.</li>
+            <li>v0.1.0 runs on a bare dev board over native USB-C. <code>SURFACE=1</code> compiles in the panel mux sweeps: twenty keyswitches, twenty pots and four encoder pushes, reporting <code>/Nexus/Control/…</code>.</li>
+            <li>Eight-pixel WS2812 strip under the pod keys on GPIO17; two 2.0″ ST7789 panels mirror all four decks, one per pair.</li>
+            <li>The design rule: the board reports positions, and Cuewire decides what each position means.</li>
+          </ul>
+          <p class="tool-foot mono">Firmware v0.1.0 · protocol + surface notes in <code>docs/</code></p>
+        </div>
+      </details>
+
+      <details class="tool" id="parity">
+        <summary>
+          <span class="tool-n mono">07</span>
+          <span class="tool-main">
+            <span class="tool-name">Parity</span>
+            <span class="tool-tag">Harmonic DJ sets, built locally</span>
+          </span>
+          <span class="tool-meta"><span class="chip">Python 3.9+</span><span class="chip">rekordbox</span><span class="chip">Camelot</span></span>
+          <span class="tool-status" data-kind="public">Public</span>
+        </summary>
+        <div class="tool-body">
+          <ul class="specs">
+            <li>Reads rekordbox's <code>master.db</code> directly through a throwaway snapshot — playlists, folders, streaming flags and rekordbox's own ANLZ phrase analysis. No XML export.</li>
+            <li>Builds a set, not a list: a dynamic program fits the whole set to your energy curve, then simulated annealing repairs key clashes, tempo jumps and artist repeats.</li>
+            <li>Explains itself — curve fit, worst deviation, harmonic percentage, beatmatch percentage, and what the pool could not deliver.</li>
+            <li>Binds <code>127.0.0.1</code> and sends nothing anywhere. The one optional network path is the Spotify panel, only while you pull or send a playlist.</li>
+          </ul>
+          <p class="tool-foot mono">MIT · macOS + Linux · <a class="tlink" href="https://github.com/nulltoneaudio/parity-dj" target="_blank" rel="noopener">Repository ↗</a></p>
+        </div>
+      </details>
+
+    </div>
+  </section>
+
+  <section class="band" id="path">
+    <div class="band-head reveal">
+      <p class="mono index">02 — Signal path</p>
+      <h2>Hardware in,<br>sound out</h2>
+      <p class="band-note">Two chains. The hardware one is OSC all the way to the visual software; the Live one never leaves the machine.</p>
+    </div>
+
+    <div class="chains reveal">
+      <article class="chain">
+        <p class="mono chain-label">On the desk</p>
+        <ol>
+          <li><b>DDJ-FLX4</b><span>MIDI</span></li>
+          <li><b>Nexus 4</b><span>ESP32-S3 · serial OSC</span></li>
+          <li><b>Cuewire</b><span>learns, maps, mirrors</span></li>
+          <li><b>OSC API</b><span>Syndicate · Resolume · lights</span></li>
+        </ol>
+      </article>
+      <article class="chain">
+        <p class="mono chain-label">In Ableton Live</p>
+        <ol>
+          <li><b>Graft</b><span>finds, chops, fits</span></li>
+          <li><b>Sunder</b><span>four stems</span></li>
+          <li><b>Breathing Room</b><span>on the master bus</span></li>
+          <li><b>The arrangement</b><span>one timeline</span></li>
+        </ol>
+      </article>
+    </div>
+  </section>
+
+  <section class="band" id="rules">
+    <div class="band-head reveal">
+      <p class="mono index">03 — Rules</p>
+      <h2>What these<br>do not do</h2>
+      <p class="band-note">Every tool here shares the same constraints, and they are the reason the tools exist.</p>
+    </div>
+
+    <ol class="rules reveal">
+      <li>
+        <p class="mono rule-n">01</p>
+        <h3>Nothing leaves the machine</h3>
+        <p>Parity binds to loopback, Cuewire opens local ports, Graft decodes in memory. The single optional network path in the whole set is Parity's Spotify panel.</p>
+      </li>
+      <li>
+        <p class="mono rule-n">02</p>
+        <h3>No model where a threshold will do</h3>
+        <p>Breathing Room measures the mix and reports. It does not guess, score you, or ask a server what it thinks of your arrangement.</p>
+      </li>
+      <li>
+        <p class="mono rule-n">03</p>
+        <h3>Deterministic first</h3>
+        <p>Same input, same output. No accounts, no telemetry, no per-seat licence check standing between you and a track.</p>
+      </li>
+      <li>
+        <p class="mono rule-n">04</p>
+        <h3>One timeline</h3>
+        <p>Pocket has no Session View. Real decks play records front to back, so the DAW is a line you can see the end of.</p>
+      </li>
+    </ol>
+  </section>
+
+</main>
+
+<footer class="site-footer">
+  <div class="foot-mark">
+    <img src="assets/mark.svg" alt="" width="34" height="34">
+    <p class="foot-line">Nothing sounds like this.</p>
+  </div>
+  <div class="foot-cols mono">
+    <div>
+      <p class="foot-k">Source</p>
+      <a href="https://github.com/nulltoneaudio" target="_blank" rel="noopener">github.com/nulltoneaudio ↗</a>
+    </div>
+    <div>
+      <p class="foot-k">Built for</p>
+      <p>Ableton Live 11 / 12<br>macOS 14+ · ESP32-S3</p>
+    </div>
+    <div>
+      <p class="foot-k">Note</p>
+      <p>Private tools are listed<br>without a link.</p>
+    </div>
+  </div>
+</footer>
+</body>
+</html>
