@@ -474,15 +474,15 @@ h1, h2, h3 {
   .tool > summary {
     grid-template-columns: 2.2rem minmax(0, 1fr) auto;
     grid-template-areas:
-      "n name status"
-      "n meta meta";
+      "n name name"
+      "n meta status";
     gap: 0.4rem 0.9rem;
     padding: 1.15rem 0.25rem;
   }
   .tool-n { grid-area: n; align-self: start; }
   .tool-main { grid-area: name; }
   .tool-meta { grid-area: meta; justify-content: flex-start; margin-top: 0.5rem; }
-  .tool-status { grid-area: status; }
+  .tool-status { grid-area: status; align-self: end; padding-bottom: 0.25rem; }
   .tool-body { padding-left: 0.4rem; }
 }
 
