@@ -11,8 +11,12 @@
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Anton&family=Inter+Tight:wght@400;500&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
 <link rel="stylesheet" href="/styles.css">
+<script src="/app.js" defer></script>
+<script type="module" src="/field.js"></script>
 </head>
 <body>
+<canvas id="gl" class="gl" aria-hidden="true"></canvas>
+<div class="field-scrim" aria-hidden="true"></div>
 <div class="grain" aria-hidden="true"></div>
 <main class="band" style="min-height:100svh;display:grid;align-content:center;border-top:0">
   <p class="mono index">404 — No signal</p>

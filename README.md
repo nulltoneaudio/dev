@@ -9,10 +9,36 @@ No build step, no dependencies, no analytics. Four files and one logo pair:
 |---|---|
 | `index.html` | Hero, the seven tools, signal paths, the rules |
 | `styles.css` | Brand tokens from the NULLTONE site (`#08090A` ink, `#D8FF3E` lime, `#FF6A3D` coral, Anton / Inter Tight / JetBrains Mono) |
-| `app.js` | Header state, scroll progress, reveal, and the monitor |
+| `app.js` | Header state, scroll progress, reveal, the field veil, and the monitor |
+| `field.js` | The WebGL contour field behind the whole page, taken from the main site |
+| `assets/vendor/three.module.min.js` | three.js r169, vendored — no addons, no build step |
 | `404.html` | "No signal" page |
 | `assets/mark.svg`, `assets/favicon.svg` | The NULLTONE crest, copied from the main site |
 | `.github/workflows/pages.yml` | Stages the folder and deploys it to Pages |
+
+## The field
+
+`field.js` is the same scene as the main site: one perspective contour terrain
+driven by fbm noise, a drift of particles, a pointer well, a click pulse, a
+scroll-driven camera dive, and a hand-rolled post pass (eight-tap bloom,
+chromatic fringe, dither, scanlines, vignette). It is unchanged except that it
+renders behind a text-heavy page instead of a poster.
+
+Two layers keep the type in charge:
+
+- `.field-scrim` is a fixed radial lens between the canvas (`z-index: -1`) and
+the content (`z-index: 2`). It is fixed to the viewport, so it fades out long
+before any edge and never reads as a panel, and it fades away itself as the
+scroll veil takes over.
+- `body::before` is the veil: `app.js` sets `--veil` from 0 to 1 between roughly
+one fifth of a screen and three quarters of one, and the veil paints ink at
+`0.94 × --veil`. The hero is bright; everything below it is quiet enough to
+read a spec list on.
+
+Tuning lives at the top of `boot()` in `field.js`: `segments` (110 mobile,
+200 desktop), `count` (700 / 1700 particles), `dprCap` (1.25 / 1.6). If frames
+slip, it already drops itself to pixel ratio 1 once, and `prefers-reduced-motion`
+renders a single still frame instead of the loop.
 
 ## The monitor
 

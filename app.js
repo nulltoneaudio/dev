@@ -6,6 +6,28 @@
 
   var reduce = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
 
+  /* ---------- the veil over the field ----------
+     The field is brightest in the hero and recedes as the page moves down it,
+     so type never fights the contour lines it sits on. */
+  var veilQueued = false;
+
+  function paintVeil() {
+    veilQueued = false;
+    var h = window.innerHeight || 800;
+    // bright through the hero, then down hard before the first tool row
+    var v = (window.scrollY - h * 0.18) / (h * 0.55);
+    v = Math.min(1, Math.max(0, v));
+    document.documentElement.style.setProperty('--veil', v.toFixed(3));
+  }
+
+  window.addEventListener('scroll', function () {
+    if (veilQueued) return;
+    veilQueued = true;
+    requestAnimationFrame(paintVeil);
+  }, { passive: true });
+  window.addEventListener('resize', paintVeil);
+  paintVeil();
+
   /* ---------- header + progress ---------- */
   var header = document.getElementById('header');
   var bar = document.querySelector('.progress i');

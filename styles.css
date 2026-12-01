@@ -19,12 +19,12 @@
 }
 
 * { box-sizing: border-box; }
-html { scroll-behavior: smooth; -webkit-text-size-adjust: 100%; }
+html { scroll-behavior: smooth; -webkit-text-size-adjust: 100%; background: var(--ink); }
 @media (prefers-reduced-motion: reduce) { html { scroll-behavior: auto; } }
 
 body {
   margin: 0;
-  background: var(--ink);
+  background: transparent;
   color: var(--bone);
   font-family: var(--sans);
   font-size: 16px;
@@ -144,6 +144,7 @@ h1, h2, h3 {
 /* ---------- hero ---------- */
 .hero {
   position: relative;
+  z-index: 2;
   display: grid;
   grid-template-columns: 1.08fr 0.92fr;
   align-items: center;
@@ -152,22 +153,61 @@ h1, h2, h3 {
   margin: 0 auto;
   padding: clamp(7rem, 13vh, 10rem) var(--pad) clamp(3.5rem, 8vh, 6rem);
 }
-.hero-glow {
-  position: absolute; z-index: -1;
-  width: 70vw; height: 70vw; max-width: 820px; max-height: 820px;
-  right: -12vw; top: 4vh;
-  background: radial-gradient(circle at 50% 50%, rgba(216, 255, 62, 0.1), rgba(216, 255, 62, 0.03) 42%, transparent 68%);
-  filter: blur(10px);
-  animation: drift 26s ease-in-out infinite alternate;
+/* ---------- the field ---------- */
+/* The same continuous WebGL contour field as the main site: fixed behind
+   everything, composited through its own post pass. */
+.gl {
+  position: fixed; inset: 0;
+  width: 100%; height: 100%;
+  display: block;
+  z-index: -1;
   pointer-events: none;
+  background: var(--ink);
 }
-@keyframes drift {
-  from { transform: translate3d(0, 0, 0) scale(1); }
-  to { transform: translate3d(-4%, 3%, 0) scale(1.08); }
+
+/* one veil over the field, so the type always wins as the page moves down it */
+body::before {
+  content: "";
+  position: fixed; inset: 0;
+  z-index: 1;
+  pointer-events: none;
+  background: var(--ink);
+  opacity: calc(var(--veil, 0) * 0.94);
 }
-@media (prefers-reduced-motion: reduce) { .hero-glow { animation: none; } }
+
+main, .site-header, .site-footer { position: relative; z-index: 2; }
+.site-header { position: fixed; }
 
 .eyebrow { margin-bottom: 1.4rem; }
+/* A lens over the field: fixed to the viewport, so it fades out long before
+   any edge and cannot read as a panel. It sits between the canvas (z 0) and
+   the content (z 2), and gives way to the scroll veil as the page goes down. */
+.field-scrim {
+  position: fixed; inset: 0;
+  z-index: 1;
+  pointer-events: none;
+  background: radial-gradient(
+    ellipse 72% 68% at 24% 36%,
+    rgba(8, 9, 10, 0.9) 0%,
+    rgba(8, 9, 10, 0.62) 48%,
+    rgba(8, 9, 10, 0.2) 72%,
+    transparent 88%
+  );
+  opacity: calc(1 - var(--veil, 0) * 0.85);
+}
+
+@media (max-width: 980px) {
+  .field-scrim {
+    background: radial-gradient(
+      ellipse 130% 72% at 4% 32%,
+      rgba(8, 9, 10, 0.9) 0%,
+      rgba(8, 9, 10, 0.7) 50%,
+      rgba(8, 9, 10, 0.22) 76%,
+      transparent 92%
+    );
+  }
+}
+
 .hero h1 {
   font-size: clamp(2.9rem, 8.4vw, 6.6rem);
   letter-spacing: 0;
@@ -465,7 +505,6 @@ h1, h2, h3 {
 @media (max-width: 980px) {
   .hero { grid-template-columns: 1fr; padding-top: 6.5rem; }
   .monitor { order: 2; }
-  .hero-glow { right: -30vw; top: 30vh; }
 }
 
 @media (max-width: 760px) {
