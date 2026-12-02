@@ -216,8 +216,16 @@
   function tick() {
     if (!running || !audio) return;
     var now = audio.ac.currentTime;
+    // If the main thread stalled past the whole lookahead window - a janky
+    // frame, a hidden tab - the missed steps would all be crammed in at `now`
+    // and read as the loop doubling over itself. Drop them and pick the bar
+    // back up on the next step instead.
+    if (nextAt < now - STEP) {
+      nextAt = now + STEP * 0.5;
+      step = 0;
+    }
     while (nextAt < now + 0.12) {
-      scheduleStep(step, Math.max(nextAt, now));
+      scheduleStep(step, nextAt);
       step = (step + 1) % 16;
       nextAt += STEP;
     }
@@ -301,6 +309,23 @@
     frame = requestAnimationFrame(loop);
   }
 
+  function setArmed(on) {
+    button.setAttribute('aria-pressed', on ? 'true' : 'false');
+    button.textContent = on ? 'Mute monitor' : 'Arm monitor';
+  }
+
+  // Only one tab is ever armed: two open copies of this page each running the
+  // same bar a few milliseconds apart is heard as one loop flamming itself.
+  var channel = 'BroadcastChannel' in window ? new BroadcastChannel('nulltone-dev-monitor') : null;
+  if (channel) {
+    channel.onmessage = function (e) {
+      if (e.data === 'armed' && running) {
+        stop();
+        setArmed(false);
+      }
+    };
+  }
+
   function start() {
     if (!audio) {
       audio = build();
@@ -323,6 +348,7 @@
         tick();
         timer = setInterval(tick, 25);
         if (!frame) loop();
+        if (channel) channel.postMessage('armed');
       }
     });
   }
@@ -345,12 +371,10 @@
   button.addEventListener('click', function () {
     var live = button.getAttribute('aria-pressed') === 'true';
     if (live) {
-      button.setAttribute('aria-pressed', 'false');
-      button.textContent = 'Arm monitor';
+      setArmed(false);
       stop();
     } else {
-      button.setAttribute('aria-pressed', 'true');
-      button.textContent = 'Mute monitor';
+      setArmed(true);
       start();
     }
   });
